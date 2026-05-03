@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Museo Pascual — Catálogo de Obras</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/styles/main.css">
+  <link rel="stylesheet" href="assets/styles/components.css">
+  <link rel="stylesheet" href="assets/styles/views.css">
+
+  <!-- Firebase SDK (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+
+  <!-- Google APIs -->
+  <script src="https://apis.google.com/js/api.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SHELL PÚBLICO — visible para todos sin autenticación
+  ════════════════════════════════════════════════════════════════ -->
+  <div id="public-shell" class="public-shell">
+
+    <!-- Header público -->
+    <header class="public-header">
+      <div class="public-header__brand" id="btn-public-catalog">
+        <span class="public-header__logo">Museo Pascual</span>
+        <span class="public-header__tagline">Galería de Obras</span>
+      </div>
+
+      <div class="public-header__actions">
+        <!-- Botón de cambio de tema (claro / oscuro) -->
+        <button class="btn btn--icon" id="btn-theme-toggle" title="Cambiar a tema claro">
+          &#9728;
+        </button>
+
+        <!-- Visible solo cuando hay sesión activa -->
+        <button class="btn btn--primary" id="btn-go-admin" style="display:none;">
+          &#9881; Panel Admin
+        </button>
+
+        <!-- Visible cuando no hay sesión -->
+        <button class="btn btn--primary" id="btn-login-public">
+          Iniciar sesión
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenido público (catálogo o detalle) -->
+    <main class="public-content" id="public-content">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Cargando catálogo…</p>
+      </div>
+    </main>
+
+    <!-- Footer público -->
+    <footer class="public-footer">
+      <p>Museo Pascual &copy; 2026</p>
+    </footer>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SHELL ADMIN — visible solo para usuarios autenticados
+  ════════════════════════════════════════════════════════════════ -->
+  <div id="admin-shell" class="app-shell" style="display:none;">
+
+    <!-- Sidebar / Navegación admin -->
+    <aside class="sidebar">
+
+      <!-- Brand + botón colapsar (solo desktop) -->
+      <div class="sidebar__brand">
+        <div class="sidebar__brand-text">
+          <h1>Museo Pascual</h1>
+          <p>Panel Administrativo</p>
+        </div>
+        <button class="sidebar__toggle" id="btn-sidebar-toggle"
+                aria-label="Contraer menú" title="Contraer menú">
+          &#8249;
+        </button>
+      </div>
+
+      <nav class="nav">
+        <!-- Items principales -->
+        <button class="nav__item nav__item--active" data-admin-nav="dashboard">
+          <span class="nav__icon">&#9881;</span>
+          <span class="nav__label">Equipos</span>
+        </button>
+        <button class="nav__item" data-admin-nav="form">
+          <span class="nav__icon">&#10010;</span>
+          <span class="nav__label">Nuevo</span>
+        </button>
+        <button class="nav__item" data-admin-nav="search">
+          <span class="nav__icon">&#128269;</span>
+          <span class="nav__label">Buscar</span>
+        </button>
+
+        <!-- Separador visual (solo desktop) -->
+        <div class="nav__divider"></div>
+
+        <!-- Items de utilidad — siempre visibles en móvil (bottom nav),
+             también en desktop como parte del nav -->
+        <button class="nav__item nav__item--utility" data-admin-nav="back-to-public">
+          <span class="nav__icon">&#127760;</span>
+          <span class="nav__label">Catálogo</span>
+        </button>
+        <button class="nav__item nav__item--utility" data-admin-nav="logout">
+          <span class="nav__icon">&#10006;</span>
+          <span class="nav__label">Salir</span>
+        </button>
+      </nav>
+
+    </aside>
+
+    <!-- Contenido admin -->
+    <main class="main-content" id="admin-content">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Cargando…</p>
+      </div>
+    </main>
+  </div>
+
+
+  <!-- Three.js (ES modules desde CDN) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <!-- Módulo de entrada -->
+  <script type="module">
+    import { App } from "./src/infrastructure/ui/App.js";
+    const app = new App();
+    app.init();
+  </script>
+</body>
+</html>
