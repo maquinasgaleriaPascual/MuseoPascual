@@ -131,8 +131,22 @@ export class EquipmentDetailView {
         ${equipment.files.model3D ? `
           <div class="detail__section">
             <h3>Modelado 3D</h3>
-            <div id="stl-viewer-admin"></div>
-            <a href="https://drive.google.com/uc?export=download&id=${equipment.files.model3D.id}" target="_blank" class="btn btn--secondary" download>
+            <div class="stl-viewer-toolbar" id="stl-toolbar-admin">
+              <button class="stl-toolbar__btn" id="btn-stl-reset-admin" title="Restablecer cámara">
+                &#8634; Restablecer
+              </button>
+              <button class="stl-toolbar__btn" id="btn-stl-wireframe-admin" title="Alternar malla">
+                &#9638; Malla
+              </button>
+              <button class="stl-toolbar__btn" id="btn-stl-autorotate-admin" title="Rotación automática">
+                &#10227; Auto-rotar
+              </button>
+              <button class="stl-toolbar__btn stl-toolbar__btn--accent" id="btn-stl-fullscreen-admin" title="Pantalla completa">
+                &#9974; Pantalla completa
+              </button>
+            </div>
+            <div id="stl-viewer-admin" class="stl-viewer-wrapper"></div>
+            <a href="https://drive.google.com/uc?export=download&id=${equipment.files.model3D.id}" target="_blank" class="btn btn--secondary" style="margin-top: 1rem; display: inline-block;" download>
               &#11123; Descargar archivo STL
             </a>
           </div>
@@ -152,7 +166,7 @@ export class EquipmentDetailView {
     this.#bindEvents(container, equipment);
 
     if (equipment.files.model3D) {
-      STLViewer.mount(document.getElementById("stl-viewer-admin"), equipment.files.model3D.id);
+      this.#mount3DViewer(equipment.files.model3D.id);
     }
   }
 
@@ -164,6 +178,38 @@ export class EquipmentDetailView {
     document.getElementById("btn-toggle-visibility").addEventListener("click", () =>
       this.#handleToggleVisibility(container, equipment)
     );
+  }
+
+  async #mount3DViewer(fileId) {
+    const controller = await STLViewer.mount(
+      document.getElementById("stl-viewer-admin"),
+      fileId
+    );
+    if (!controller) return;
+
+    // Reset camera
+    document.getElementById("btn-stl-reset-admin")?.addEventListener("click", () => {
+      controller.resetCamera();
+    });
+
+    // Wireframe toggle
+    const wireBtn = document.getElementById("btn-stl-wireframe-admin");
+    wireBtn?.addEventListener("click", () => {
+      const isWire = controller.toggleWireframe();
+      wireBtn.classList.toggle("stl-toolbar__btn--active", isWire);
+    });
+
+    // Auto-rotate toggle
+    const rotateBtn = document.getElementById("btn-stl-autorotate-admin");
+    rotateBtn?.addEventListener("click", () => {
+      const isRotating = controller.toggleAutoRotate();
+      rotateBtn.classList.toggle("stl-toolbar__btn--active", isRotating);
+    });
+
+    // Fullscreen
+    document.getElementById("btn-stl-fullscreen-admin")?.addEventListener("click", () => {
+      controller.enterFullscreen();
+    });
   }
 
   async #handleToggleVisibility(container, equipment) {
