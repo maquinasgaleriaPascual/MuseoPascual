@@ -47,7 +47,8 @@ export class UpdateEquipment {
       if (existing.files.model3D && existing.files.model3D.id) {
         await this.#fileStorage.deleteFile(existing.files.model3D.id);
       }
-      const result = await this.#fileStorage.uploadFile(folderId, files.model3D, "modelo_3d.stl");
+      const ext = this.#getExtension(files.model3D.name);
+      const result = await this.#fileStorage.uploadFile(folderId, files.model3D, "modelo_3d" + ext);
       equipment.files.model3D = { id: result.id, name: result.name, mimeType: files.model3D.type };
       uploadedFiles++;
       if (onProgress) onProgress(uploadedFiles, totalFiles);

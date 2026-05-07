@@ -1,6 +1,6 @@
 import { Toast } from "../components/Toast.js";
 import { Modal } from "../components/Modal.js";
-import { STLViewer } from "../components/STLViewer.js";
+import { ModelViewer } from "../components/ModelViewer.js";
 
 /**
  * Vista de detalle de un equipo.
@@ -82,9 +82,9 @@ export class EquipmentDetailView {
         <div class="detail__content">
           <div class="detail__cover">
             ${coverUrl
-              ? `<img src="${coverUrl}" alt="${equipment.name}" class="detail__cover-img">`
-              : `<div class="detail__cover-placeholder">Sin imagen de portada</div>`
-            }
+        ? `<img src="${coverUrl}" alt="${equipment.name}" class="detail__cover-img">`
+        : `<div class="detail__cover-placeholder">Sin imagen de portada</div>`
+      }
           </div>
 
           <div class="detail__info">
@@ -141,13 +141,16 @@ export class EquipmentDetailView {
               <button class="stl-toolbar__btn" id="btn-stl-autorotate-admin" title="Rotación automática">
                 &#10227; Auto-rotar
               </button>
+              <button class="stl-toolbar__btn" id="btn-stl-animate-admin" title="Reproducir/Pausar animación" style="display:none;">
+                &#9654; Animación
+              </button>
               <button class="stl-toolbar__btn stl-toolbar__btn--accent" id="btn-stl-fullscreen-admin" title="Pantalla completa">
                 &#9974; Pantalla completa
               </button>
             </div>
             <div id="stl-viewer-admin" class="stl-viewer-wrapper"></div>
             <a href="https://drive.google.com/uc?export=download&id=${equipment.files.model3D.id}" target="_blank" class="btn btn--secondary" style="margin-top: 1rem; display: inline-block;" download>
-              &#11123; Descargar archivo STL
+              &#11123; Descargar modelo 3D
             </a>
           </div>
         ` : ""}
@@ -166,7 +169,7 @@ export class EquipmentDetailView {
     this.#bindEvents(container, equipment);
 
     if (equipment.files.model3D) {
-      this.#mount3DViewer(equipment.files.model3D.id);
+      this.#mount3DViewer(equipment.files.model3D.id, equipment.files.model3D.name);
     }
   }
 
@@ -180,33 +183,42 @@ export class EquipmentDetailView {
     );
   }
 
-  async #mount3DViewer(fileId) {
-    const controller = await STLViewer.mount(
+  async #mount3DViewer(fileId, filename) {
+    const controller = await ModelViewer.mount(
       document.getElementById("stl-viewer-admin"),
-      fileId
+      fileId,
+      filename
     );
     if (!controller) return;
 
-    // Reset camera
     document.getElementById("btn-stl-reset-admin")?.addEventListener("click", () => {
       controller.resetCamera();
     });
 
-    // Wireframe toggle
     const wireBtn = document.getElementById("btn-stl-wireframe-admin");
     wireBtn?.addEventListener("click", () => {
       const isWire = controller.toggleWireframe();
       wireBtn.classList.toggle("stl-toolbar__btn--active", isWire);
     });
 
-    // Auto-rotate toggle
     const rotateBtn = document.getElementById("btn-stl-autorotate-admin");
     rotateBtn?.addEventListener("click", () => {
       const isRotating = controller.toggleAutoRotate();
       rotateBtn.classList.toggle("stl-toolbar__btn--active", isRotating);
     });
 
-    // Fullscreen
+    if (controller.toggleAnimation) {
+      const animBtn = document.getElementById("btn-stl-animate-admin");
+      if (animBtn) {
+        animBtn.style.display = "";
+        animBtn.addEventListener("click", () => {
+          const isPlaying = controller.toggleAnimation();
+          animBtn.classList.toggle("stl-toolbar__btn--active", isPlaying);
+          animBtn.innerHTML = isPlaying ? "&#9646;&#9646; Animación" : "&#9654; Animación";
+        });
+      }
+    }
+
     document.getElementById("btn-stl-fullscreen-admin")?.addEventListener("click", () => {
       controller.enterFullscreen();
     });

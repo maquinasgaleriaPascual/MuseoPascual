@@ -20,5 +20,5 @@ export const APP_CONFIG = {
   maxFileSize: 100 * 1024 * 1024,
   supportedImageFormats: [".jpg", ".jpeg", ".png"],
   supportedVideoFormats: [".mp4"],
-  supported3DFormats: [".stl"],
+  supported3DFormats: [".stl", ".glb", ".fbx", ".obj"],
 };

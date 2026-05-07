@@ -145,7 +145,7 @@ export class EquipmentFormView {
 
     this.#model3DUploader = new FileUploader(document.getElementById("model3d-uploader"), {
       accept: APP_CONFIG.supported3DFormats,
-      label: "Arrastra el archivo STL aquí",
+      label: "Arrastra el modelo 3D aquí (STL, GLB, FBX, OBJ)",
       multiple: false,
     });
 

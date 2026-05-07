@@ -1,5 +1,5 @@
 import { Toast } from "../components/Toast.js";
-import { STLViewer } from "../components/STLViewer.js";
+import { ModelViewer } from "../components/ModelViewer.js";
 
 /**
  * Vista pública del detalle de un equipo.
@@ -98,6 +98,9 @@ export class PublicDetailView {
               <button class="stl-toolbar__btn" id="btn-stl-autorotate" title="Rotación automática">
                 &#10227; Auto-rotar
               </button>
+              <button class="stl-toolbar__btn" id="btn-stl-animate" title="Reproducir/Pausar animación" style="display:none;">
+                &#9654; Animación
+              </button>
               <button class="stl-toolbar__btn stl-toolbar__btn--accent" id="btn-stl-fullscreen" title="Pantalla completa">
                 &#9974; Pantalla completa
               </button>
@@ -107,7 +110,7 @@ export class PublicDetailView {
               <div class="public-detail__model3d-icon">&#128190;</div>
               <div class="public-detail__model3d-info">
                 <p class="public-detail__model3d-name">${model3D.name}</p>
-                <p class="public-detail__model3d-hint">Formato STL — Arrastra para rotar · Scroll para zoom · Clic derecho para desplazar</p>
+                <p class="public-detail__model3d-hint">Formato ${this.#getFormatLabel(model3D.name)} — Arrastra para rotar · Scroll para zoom · Clic derecho para desplazar</p>
               </div>
               <a
                 href="https://drive.google.com/uc?export=download&id=${model3D.id}"
@@ -115,7 +118,7 @@ export class PublicDetailView {
                 class="btn btn--primary"
                 download
               >
-                &#11123; Descargar STL
+                &#11123; Descargar modelo 3D
               </a>
             </div>
           </section>
@@ -137,37 +140,47 @@ export class PublicDetailView {
     document.getElementById("btn-public-back").addEventListener("click", () => this.#onBack());
 
     if (model3D) {
-      this.#mount3DViewer(model3D.id);
+      this.#mount3DViewer(model3D.id, model3D.name);
     }
   }
 
-  async #mount3DViewer(fileId) {
-    const controller = await STLViewer.mount(
+  async #mount3DViewer(fileId, filename) {
+    const controller = await ModelViewer.mount(
       document.getElementById("stl-viewer-public"),
-      fileId
+      fileId,
+      filename
     );
     if (!controller) return;
 
-    // Reset camera
     document.getElementById("btn-stl-reset")?.addEventListener("click", () => {
       controller.resetCamera();
     });
 
-    // Wireframe toggle
     const wireBtn = document.getElementById("btn-stl-wireframe");
     wireBtn?.addEventListener("click", () => {
       const isWire = controller.toggleWireframe();
       wireBtn.classList.toggle("stl-toolbar__btn--active", isWire);
     });
 
-    // Auto-rotate toggle
     const rotateBtn = document.getElementById("btn-stl-autorotate");
     rotateBtn?.addEventListener("click", () => {
       const isRotating = controller.toggleAutoRotate();
       rotateBtn.classList.toggle("stl-toolbar__btn--active", isRotating);
     });
 
-    // Fullscreen
+    // Animation toggle (visible only for formats with animations)
+    if (controller.toggleAnimation) {
+      const animBtn = document.getElementById("btn-stl-animate");
+      if (animBtn) {
+        animBtn.style.display = "";
+        animBtn.addEventListener("click", () => {
+          const isPlaying = controller.toggleAnimation();
+          animBtn.classList.toggle("stl-toolbar__btn--active", isPlaying);
+          animBtn.innerHTML = isPlaying ? "&#9646;&#9646; Animación" : "&#9654; Animación";
+        });
+      }
+    }
+
     document.getElementById("btn-stl-fullscreen")?.addEventListener("click", () => {
       controller.enterFullscreen();
     });
@@ -212,6 +225,12 @@ export class PublicDetailView {
     }
 
     return "";
+  }
+
+  #getFormatLabel(filename) {
+    if (!filename) return "3D";
+    const ext = filename.split(".").pop().toUpperCase();
+    return ["STL", "GLB", "GLTF", "FBX", "OBJ"].includes(ext) ? ext : "3D";
   }
 
   #formatDate(dateStr) {
